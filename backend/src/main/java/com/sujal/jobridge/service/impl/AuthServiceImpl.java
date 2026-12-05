@@ -10,6 +10,7 @@ import com.sujal.jobridge.service.AuthService;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import com.sujal.jobridge.exception.DuplicateResourceException;
 
 @Service
 public class AuthServiceImpl implements AuthService {
@@ -29,7 +30,7 @@ public class AuthServiceImpl implements AuthService {
 
         // 1. Check whether email already exists
         if (userRepository.findByEmail(request.getEmail()).isPresent()) {
-            throw new RuntimeException("Email already registered");
+            throw new DuplicateResourceException("Email already registered");
         }
 
         // 2. Encrypt password
