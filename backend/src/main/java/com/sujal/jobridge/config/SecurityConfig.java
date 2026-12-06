@@ -4,6 +4,8 @@ package com.sujal.jobridge.config;
 import com.sujal.jobridge.service.CustomUserDetailsService;
 import com.sujal.jobridge.security.JwtAuthenticationFilter;
 
+import jakarta.servlet.http.HttpServletResponse;
+
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -41,6 +43,16 @@ public class SecurityConfig {
                 // JWT authentication is stateless
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+                )
+
+                // Return 401 when authentication is missing
+                .exceptionHandling(exception -> exception
+                        .authenticationEntryPoint((request, response, authException) ->
+                                response.sendError(
+                                        HttpServletResponse.SC_UNAUTHORIZED,
+                                        "Unauthorized"
+                                )
+                        )
                 )
 
                 .authorizeHttpRequests(auth -> auth
