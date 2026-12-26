@@ -105,6 +105,7 @@ public class SecurityConfig {
                                 HttpMethod.GET,
                                 "/api/applications/my-applications"
                         ).hasRole("CANDIDATE")
+                        .requestMatchers("/api/admin/**").hasRole("ADMIN")
 
                         // Public authentication endpoints
                         .requestMatchers(
