@@ -5,7 +5,9 @@ import com.sujal.jobridge.dto.UserResponseDTO;
 import com.sujal.jobridge.entity.User;
 import com.sujal.jobridge.repository.UserRepository;
 import com.sujal.jobridge.service.AdminService;
-
+import com.sujal.jobridge.exception.ResourceNotFoundException;
+import org.springframework.security.core.context.SecurityContextHolder;
+import com.sujal.jobridge.exception.BusinessRuleException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -40,5 +42,28 @@ public class AdminServiceImpl implements AdminService {
         dto.setCreatedAt(user.getCreatedAt());
 
         return dto;
+    }
+    @Override
+    public void deleteUser(Long userId) {
+
+        // Get currently logged-in admin email
+        String email = SecurityContextHolder.getContext()
+                .getAuthentication()
+                .getName();
+
+        // Find user to delete
+        User user = userRepository.findById(userId)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("User not found"));
+
+        // Prevent admin from deleting their own account
+        if (user.getEmail().equals(email)) {
+            throw new BusinessRuleException(
+                    "Admin cannot delete their own account"
+            );
+        }
+
+        // Delete user
+        userRepository.delete(user);
     }
 }
