@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.http.ResponseEntity;
 
 import java.util.List;
+import com.sujal.jobridge.dto.JobResponseDTO;
 
 @RestController
 @RequestMapping("/api/admin")
@@ -29,5 +30,9 @@ public class AdminController {
         adminService.deleteUser(userId);
 
         return ResponseEntity.noContent().build();
+    }
+    @GetMapping("/jobs")
+    public ResponseEntity<List<JobResponseDTO>> getAllJobs() {
+        return ResponseEntity.ok(adminService.getAllJobs());
     }
 }

@@ -11,7 +11,9 @@ import com.sujal.jobridge.exception.BusinessRuleException;
 import org.springframework.stereotype.Service;
 import com.sujal.jobridge.repository.ApplicationRepository;
 import com.sujal.jobridge.repository.JobRepository;
-
+import com.sujal.jobridge.mapper.JobMapper;
+import com.sujal.jobridge.dto.JobResponseDTO;
+import com.sujal.jobridge.entity.Job;
 import java.util.List;
 
 @Service
@@ -20,15 +22,18 @@ public class AdminServiceImpl implements AdminService {
     private final UserRepository userRepository;
     private final ApplicationRepository applicationRepository;
     private final JobRepository jobRepository;
+    private final JobMapper jobMapper;
 
     public AdminServiceImpl(
             UserRepository userRepository,
             ApplicationRepository applicationRepository,
-            JobRepository jobRepository) {
+            JobRepository jobRepository,
+            JobMapper jobMapper) {
 
         this.userRepository = userRepository;
         this.applicationRepository = applicationRepository;
         this.jobRepository = jobRepository;
+        this.jobMapper = jobMapper;
     }
 
     @Override
@@ -86,5 +91,13 @@ public class AdminServiceImpl implements AdminService {
         }
 
         userRepository.delete(user);
+    }
+    @Override
+    public List<JobResponseDTO> getAllJobs() {
+
+        return jobRepository.findAll()
+                .stream()
+                .map(jobMapper::toDTO)
+                .toList();
     }
 }
