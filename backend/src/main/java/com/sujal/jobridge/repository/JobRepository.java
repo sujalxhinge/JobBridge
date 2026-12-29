@@ -16,5 +16,6 @@ public interface JobRepository extends JpaRepository<Job, Long> {
             String location, JobStatus status);
 
     Page<Job> findByStatus(JobStatus status,Pageable pageable);
+    boolean existsByRecruiterId(Long recruiterId);
 }
 

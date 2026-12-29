@@ -9,6 +9,8 @@ import com.sujal.jobridge.exception.ResourceNotFoundException;
 import org.springframework.security.core.context.SecurityContextHolder;
 import com.sujal.jobridge.exception.BusinessRuleException;
 import org.springframework.stereotype.Service;
+import com.sujal.jobridge.repository.ApplicationRepository;
+import com.sujal.jobridge.repository.JobRepository;
 
 import java.util.List;
 
@@ -16,9 +18,17 @@ import java.util.List;
 public class AdminServiceImpl implements AdminService {
 
     private final UserRepository userRepository;
+    private final ApplicationRepository applicationRepository;
+    private final JobRepository jobRepository;
 
-    public AdminServiceImpl(UserRepository userRepository) {
+    public AdminServiceImpl(
+            UserRepository userRepository,
+            ApplicationRepository applicationRepository,
+            JobRepository jobRepository) {
+
         this.userRepository = userRepository;
+        this.applicationRepository = applicationRepository;
+        this.jobRepository = jobRepository;
     }
 
     @Override
@@ -46,24 +56,35 @@ public class AdminServiceImpl implements AdminService {
     @Override
     public void deleteUser(Long userId) {
 
-        // Get currently logged-in admin email
         String email = SecurityContextHolder.getContext()
                 .getAuthentication()
                 .getName();
 
-        // Find user to delete
         User user = userRepository.findById(userId)
                 .orElseThrow(() ->
                         new ResourceNotFoundException("User not found"));
 
-        // Prevent admin from deleting their own account
+        // Prevent deleting own account
         if (user.getEmail().equals(email)) {
             throw new BusinessRuleException(
                     "Admin cannot delete their own account"
             );
         }
 
-        // Delete user
+        // Check candidate applications
+        if (applicationRepository.existsByCandidateId(userId)) {
+            throw new BusinessRuleException(
+                    "Cannot delete user because application records exist"
+            );
+        }
+
+        // Check recruiter jobs
+        if (jobRepository.existsByRecruiterId(userId)) {
+            throw new BusinessRuleException(
+                    "Cannot delete user because job listings exist"
+            );
+        }
+
         userRepository.delete(user);
     }
 }
