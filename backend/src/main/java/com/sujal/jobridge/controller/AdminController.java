@@ -10,6 +10,10 @@ import org.springframework.http.ResponseEntity;
 import java.util.List;
 import com.sujal.jobridge.dto.JobResponseDTO;
 
+import com.sujal.jobridge.dto.UpdateJobStatusRequest;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+
 @RestController
 @RequestMapping("/api/admin")
 public class AdminController {
@@ -38,6 +42,14 @@ public class AdminController {
     @DeleteMapping("/jobs/{jobId}")
     public ResponseEntity<Void> deleteJob(@PathVariable Long jobId) {
         adminService.deleteJob(jobId);
+        return ResponseEntity.noContent().build();
+    }
+    @PutMapping("/jobs/{jobId}/status")
+    public ResponseEntity<Void> updateJobStatus(
+            @PathVariable Long jobId,
+            @RequestBody UpdateJobStatusRequest request) {
+
+        adminService.updateJobStatus(jobId, request.getStatus());
         return ResponseEntity.noContent().build();
     }
 }
