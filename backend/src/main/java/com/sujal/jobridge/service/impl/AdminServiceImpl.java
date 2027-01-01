@@ -15,6 +15,7 @@ import com.sujal.jobridge.mapper.JobMapper;
 import com.sujal.jobridge.dto.JobResponseDTO;
 import com.sujal.jobridge.entity.Job;
 import java.util.List;
+import com.sujal.jobridge.entity.JobStatus;
 
 @Service
 public class AdminServiceImpl implements AdminService {
@@ -114,5 +115,19 @@ public class AdminServiceImpl implements AdminService {
         }
 
         jobRepository.delete(job);
+    }
+    @Override
+    public void updateJobStatus(Long jobId, JobStatus status) {
+
+        Job job = jobRepository.findById(jobId)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Job not found"));
+
+        if (status == null) {
+            throw new BusinessRuleException("Job status cannot be null");
+        }
+
+        job.setStatus(status);
+        jobRepository.save(job);
     }
 }
