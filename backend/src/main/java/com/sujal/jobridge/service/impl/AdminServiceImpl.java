@@ -100,4 +100,19 @@ public class AdminServiceImpl implements AdminService {
                 .map(jobMapper::toDTO)
                 .toList();
     }
+    @Override
+    public void deleteJob(Long jobId) {
+
+        Job job = jobRepository.findById(jobId)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Job not found"));
+
+        if (applicationRepository.existsByJobId(jobId)) {
+            throw new BusinessRuleException(
+                    "Cannot delete job because applications exist"
+            );
+        }
+
+        jobRepository.delete(job);
+    }
 }

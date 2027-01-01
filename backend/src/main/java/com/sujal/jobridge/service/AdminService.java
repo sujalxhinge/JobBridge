@@ -10,4 +10,5 @@ public interface AdminService {
     List<UserResponseDTO> getAllUsers();
     void deleteUser(Long userId);
     List<JobResponseDTO> getAllJobs();
+    void deleteJob(Long jobId);
 }

@@ -35,4 +35,9 @@ public class AdminController {
     public ResponseEntity<List<JobResponseDTO>> getAllJobs() {
         return ResponseEntity.ok(adminService.getAllJobs());
     }
+    @DeleteMapping("/jobs/{jobId}")
+    public ResponseEntity<Void> deleteJob(@PathVariable Long jobId) {
+        adminService.deleteJob(jobId);
+        return ResponseEntity.noContent().build();
+    }
 }
